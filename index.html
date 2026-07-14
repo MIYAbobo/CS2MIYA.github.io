@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIYA | BHOP & CS2 Mapping</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bgMain: '#05070b',
+                        glassBg: 'rgba(15,18,26,0.65)',
+                        primary: '#00c6ff',
+                        secondary: '#0072ff',
+                        softGray: '#a0aec0'
+                    },
+                    fontFamily: {
+                        game: ['JetBrains Mono', 'Consolas', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: var(--tw-bg-opacity);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid rgba(0, 198, 255, 0.12);
+            }
+            .text-flow {
+                background: linear-gradient(90deg,#00c6ff,#0072ff,#00c6ff);
+                background-size: 200% auto;
+                -webkit-background-clip: text;
+                color: transparent;
+                animation: flowText 4s linear infinite;
+            }
+            .card-glow {
+                transition: all 0.3s ease;
+            }
+            .card-glow:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 0 28px rgba(0, 198, 255, 0.25);
+                border-color: rgba(0,198,255,0.35);
+            }
+            .nav-blur {
+                transition: background 0.4s ease, box-shadow 0.4s ease;
+            }
+            .scroll-smooth {
+                scroll-behavior: smooth;
+            }
+            .btn-link {
+                transition: all 0.25s ease;
+            }
+            .btn-link:hover {
+                box-shadow: 0 0 16px rgba(0,198,255,0.2);
+            }
+        }
+        @keyframes flowText {
+            0% {background-position: 0% center;}
+            100% {background-position: 200% center;}
+        }
+        @keyframes float {
+            0%,100% {transform: translateY(0px);}
+            50% {transform: translateY(-10px);}
+        }
+        .float-anim {
+            animation: float 5s ease-in-out infinite;
+        }
+        /* 粒子画布全屏固定 */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {width: 6px;}
+        ::-webkit-scrollbar-track {background:#05070b;}
+        ::-webkit-scrollbar-thumb {background:linear-gradient(#00c6ff,#0072ff);border-radius:3px;}
+        body {scroll-behavior: smooth;overflow-x:hidden;}
+    </style>
+</head>
+<body class="bg-bgMain text-softGray font-game relative">
+    <!-- 粒子特效背景画布 -->
+    <canvas id="particles"></canvas>
+
+    <!-- 导航栏 滚动渐变特效 -->
+    <nav id="navbar" class="nav-blur fixed w-full top-0 z-50 px-6 md:px-14 py-5">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-flow tracking-widest">MIYA-GAME</a>
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex gap-9 text-sm tracking-wide">
+                <a href="#home" class="nav-item hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">首页</a>
+                <a href="#works" class="nav-item hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">作品预览</a>
+                <a href="#bhop" class="nav-item hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">BHOP 教学</a>
+                <a href="#momentum" class="nav-item hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">Momentum Mod 教学</a>
+                <a href="#cs2map" class="nav-item hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">CS2 地图制作相关</a>
+                <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="nav-item flex items-center gap-1 hover:text-primary transition-colors duration-300 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-primary after:transition-all hover:after:w-full">
+                    <i class="fa fa-music"></i>抖音链接
+                </a>
+            </div>
+            <!-- 移动端汉堡按钮 -->
+            <button id="menuBtn" class="md:hidden text-white text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <!-- 移动端下拉菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden mt-5 flex flex-col gap-5 text-sm border-t border-primary/15 pt-5">
+            <a href="#home" class="hover:text-primary transition-colors">首页</a>
+            <a href="#works" class="hover:text-primary transition-colors">作品预览</a>
+            <a href="#bhop" class="hover:text-primary transition-colors">BHOP 教学</a>
+            <a href="#momentum" class="hover:text-primary transition-colors">Momentum Mod 教学</a>
+            <a href="#cs2map" class="hover:text-primary transition-colors">CS2 地图制作相关</a>
+            <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="flex items-center gap-1 hover:text-primary transition-colors">
+                <i class="fa fa-music"></i>抖音链接
+            </a>
+        </div>
+    </nav>
+
+    <!-- 首页Hero 浮动动画+视差 -->
+    <section id="home" class="min-h-screen flex items-center justify-center px-6 pt-28 relative overflow-hidden">
+        <div class="max-w-5xl text-center float-anim">
+            <p class="text-primary text-xs tracking-[0.4em] mb-6">CS2/CSGO JUMP & CS2 MAPPER</p>
+            <h1 class="text-[clamp(2.8rem,9vw,5.5rem)] font-bold text-flow leading-[1.1] mb-8">
+                BHOP跳跃竞速 · CS2地图创作<br>
+            </h1>
+            <p class="text-softGray/80 text-lg md:text-xl mb-12 max-w-3xl mx-auto">
+                BHOP连跳进阶｜Momentum竞速速通｜CS2 Hammer地图制作干货分享
+            </p>
+            <div class="flex flex-wrap justify-center gap-6">
+                <a href="#works" class="px-10 py-4 bg-gradient-to-r from-primary to-secondary text-bgMain font-medium rounded-lg card-glow">浏览原创作品</a>
+                <a href="#bhop" class="px-10 py-4 border border-primary/40 text-primary rounded-lg card-glow">查看全套教学</a>
+            </div>
+        </div>
+        <div class="absolute bottom-16 left-1/2 -translate-x-1/2 animate-bounce">
+            <i class="fa fa-angle-down text-primary text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- 作品预览区域 -->
+    <section id="works" class="py-28 px-6 md:px-14 max-w-7xl mx-auto">
+        <div class="mb-16 flex flex-wrap justify-between items-end gap-4">
+            <div>
+                <h2 class="text-white text-4xl font-bold mb-4">作品预览</h2>
+                <div class="w-20 h-[2px] bg-gradient-to-r from-primary to-secondary"></div>
+            </div>
+            <!-- 板块跳转链接 -->
+            <a href="https://steamcommunity.com/profiles/76561198847672721/" target="_blank" class="btn-link px-6 py-2 border border-primary/30 text-primary rounded-lg text-sm flex items-center gap-2">
+                查看全部作品 <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- 作品1 BHOP图 图片占位 -->
+            <div class="glass rounded-xl p-7 card-glow">
+                <div class="w-full h-48 rounded-lg mb-6 overflow-hidden">
+                    <!-- 图片占位，替换src为你的地图截图 -->
+                    <img src="./img/123MIYA.png" alt="BHOP跳跃赛道" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <h3 class="text-white text-xl mb-3">CS2-Xuyan City</h3>
+                <p class="text-softGray/80 text-sm">原创个人CS2地图</p>
+                <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3259505100" target="_blank" class="inline-block mt-4 text-primary text-sm hover:underline">查看详情 →</a>
+            </div>
+            <!-- 作品2 Momentum竞速 图片占位 -->
+            <div class="glass rounded-xl p-7 card-glow">
+                <div class="w-full h-48 rounded-lg mb-6 overflow-hidden">
+                    <img src="./img/header.jpg" alt="Momentum竞速地图" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <h3 class="text-white text-xl mb-3">Momentum mod</h3>
+                <p class="text-softGray/80 text-sm">包含多个版本的身法集合体游戏，KZ、BHOP、SURF应有尽有，实时全球排名</p>
+                <a href="https://store.steampowered.com/app/669270/Momentum_Mod/" target="_blank" class="inline-block mt-4 text-primary text-sm hover:underline">查看详情 →</a>
+            </div>
+            <!-- 作品3 CS2自定义地图 图片占位 -->
+            <div class="glass rounded-xl p-7 card-glow">
+                <div class="w-full h-48 rounded-lg mb-6 overflow-hidden">
+                    <img src="./img/MIYA.png" alt="CS2创意竞技地图" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <h3 class="text-white text-xl mb-3">CS2创意竞技地图</h3>
+                <p class="text-softGray/80 text-sm">原创CS2-BHOP新手入门地图</p>
+                <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3286678749" target="_blank" class="inline-block mt-4 text-primary text-sm hover:underline">查看详情 →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- BHOP教学板块 -->
+    <section id="bhop" class="py-28 px-6 md:px-14 max-w-7xl mx-auto">
+        <div class="mb-16 flex flex-wrap justify-between items-end gap-4">
+            <div>
+                <h2 class="text-white text-4xl font-bold mb-4">BHOP 全套教学</h2>
+                <div class="w-20 h-[2px] bg-gradient-to-r from-primary to-secondary"></div>
+            </div>
+            <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="btn-link px-6 py-2 border border-primary/30 text-primary rounded-lg text-sm flex items-center gap-2">
+                完整教程合集 <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="glass rounded-xl p-10 card-glow">
+            <ul class="space-y-7">
+                <li class="flex gap-5 items-start">
+                    <span class="text-primary text-xl font-bold">01</span>
+                    <div>
+                        <h4 class="text-white text-lg mb-2">多种冷门身法教学</h4>
+                        <p class="text-softGray/80 text-sm">SW跳法、SHW跳法、D-only跳法、W-only跳法等等</p>
+                        <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="inline-block mt-2 text-primary text-sm hover:underline">进入教程</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Momentum Mod教学 -->
+    <section id="momentum" class="py-28 px-6 md:px-14 max-w-7xl mx-auto">
+        <div class="mb-16 flex flex-wrap justify-between items-end gap-4">
+            <div>
+                <h2 class="text-white text-4xl font-bold mb-4">Momentum Mod 竞速教学</h2>
+                <div class="w-20 h-[2px] bg-gradient-to-r from-primary to-secondary"></div>
+            </div>
+            <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="btn-link px-6 py-2 border border-primary/30 text-primary rounded-lg text-sm flex items-center gap-2">
+                全部竞速教程 <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="grid md:grid-cols-2 gap-10">
+            <div class="glass rounded-xl p-10 card-glow">
+                <h3 class="text-white text-2xl mb-5">新手入门指南</h3>
+                <p class="text-softGray/80 leading-relaxed">Mod安装、启动项性能优化，区分BHOP与竞速移动逻辑，零基础快速上手。</p>
+                <a href="https://momentum-mod.org/" target="_blank" class="inline-block mt-6 text-primary text-sm hover:underline">阅读完整入门教程</a>
+            </div>
+            <div class="glass rounded-xl p-10 card-glow">
+                <h3 class="text-white text-2xl mb-5">竞速进阶速通</h3>
+                <p class="text-softGray/80 leading-relaxed">滑坡连续加速、空中控速、地图捷径路线、计时刷榜技巧，包含热门赛道完整速通演示。</p>
+                <a href="https://docs.momentum-mod.org/guide/gamemodes/bhop/" target="_blank" class="inline-block mt-6 text-primary text-sm hover:underline">进阶速通教学</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CS2地图制作板块 -->
+    <section id="cs2map" class="py-28 px-6 md:px-14 max-w-7xl mx-auto">
+        <div class="mb-16 flex flex-wrap justify-between items-end gap-4">
+            <div>
+                <h2 class="text-white text-4xl font-bold mb-4">CS2 地图制作相关</h2>
+                <div class="w-20 h-[2px] bg-gradient-to-r from-primary to-secondary"></div>
+            </div>
+            <a href="https://docs.qq.com/doc/DQkxnUk9PZ2l4TGhW" target="_blank" class="btn-link px-6 py-2 border border-primary/30 text-primary rounded-lg text-sm flex items-center gap-2">
+                CS2地图制作教程 <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="glass rounded-xl p-10 card-glow">
+            <div class="grid md:grid-cols-2 gap-10">
+                <div>
+                    <h4 class="text-white text-xl mb-4">编辑器基础</h4>
+                    <ul class="space-y-3 text-softGray/80 text-sm">
+                        <li>笔刷、实体、纹理基础操作教学</li>
+                        <li>全局灯光、雾效、阴影渲染调节</li>
+                        <li>碰撞体积、玩家通行区域制作</li>
+                    </ul>
+                    <a href="https://developer.valvesoftware.com/wiki/Counter-Strike_2_Workshop_Tools" target="_blank" class="inline-block mt-5 text-primary text-sm hover:underline">基础教程入口</a>
+                </div>
+                <div>
+                    <h4 class="text-white text-xl mb-4">进阶地图工程</h4>
+                    <ul class="space-y-3 text-softGray/80 text-sm">
+                        <li>出生点、炸弹区、道具实体逻辑制作</li>
+                        <li>自定义模型、音效、贴图导入流程</li>
+                        <li>地图编译、报错修复、打包发布教程</li>
+                    </ul>
+                    <a href="https://developer.valvesoftware.com/wiki/Counter-Strike_2_Workshop_Tools" target="_blank" class="inline-block mt-5 text-primary text-sm hover:underline">进阶工程教程</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 抖音外链区块 -->
+    <section class="py-28 px-6 text-center">
+        <div class="glass rounded-xl p-12 inline-block card-glow max-w-xl">
+            <i class="fa fa-music text-primary text-5xl mb-8"></i>
+            <h3 class="text-white text-3xl mb-5">抖音视频教程主页</h3>
+            <p class="text-softGray/80 mb-10">全套实操视频演示，跳跃竞速、地图制作干货</p>
+            <a href="https://www.douyin.com/user/MS4wLjABAAAAvMQpSwUyVIXtCNY2OHekpzcPl2m3iyEb5vchl3L1SEM?from_tab_name=main" target="_blank" class="px-12 py-4 bg-gradient-to-r from-primary to-secondary text-bgMain font-medium rounded-lg inline-block">前往抖音主页</a>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-primary/10 py-12 text-center text-sm text-softGray/70">
+        <p>© 2026 MIYA | BHOP / Momentum Mod / CS2 Mapping All Tutorials</p>
+    </footer>
+
+    <!-- JS特效脚本 -->
+    <script>
+        // 1. 粒子背景特效
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const particleCount = 90;
+
+        function resizeCanvas(){
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle{
+            constructor(){
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.r = Math.random() * 1.8 + 0.3;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.speedY = (Math.random() - 0.5) * 0.6;
+                this.opacity = Math.random() * 0.4 + 0.1;
+            }
+            update(){
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if(this.x < 0 || this.x > width) this.speedX *= -1;
+                if(this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw(){
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(0, 198, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles(){
+            particles = [];
+            for(let i=0;i<particleCount;i++) particles.push(new Particle());
+        }
+        initParticles();
+
+        function animateParticles(){
+            ctx.clearRect(0,0,width,height);
+            particles.forEach(p=>{
+                p.update();
+                p.draw();
+            })
+            // 粒子连线
+            for(let a=0;a<particles.length;a++){
+                for(let b=a+1;b<particles.length;b++){
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 100){
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0,198,255,${0.2 - dist/500})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. 导航栏滚动渐变效果
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', ()=>{
+            if(window.scrollY > 80){
+                navbar.classList.add('glass');
+                navbar.style.boxShadow = '0 4px 30px rgba(0,198,255,0.08)';
+            }else{
+                navbar.classList.remove('glass');
+                navbar.style.boxShadow = 'none';
+            }
+        })
+
+        // 3. 移动端菜单切换
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', ()=> mobileMenu.classList.toggle('hidden'));
+        mobileMenu.querySelectorAll('a').forEach(link=>{
+            link.addEventListener('click', ()=> mobileMenu.classList.add('hidden'));
+        })
+
+        // 4. 滚动导航高亮
+        const sections = document.querySelectorAll('section[id]');
+        window.addEventListener('scroll', ()=>{
+            let scrollY = window.pageYOffset;
+            sections.forEach(sec=>{
+                const top = sec.offsetTop - 140;
+                const h = sec.offsetHeight;
+                const id = sec.getAttribute('id');
+                const link = document.querySelector(`a[href="#${id}"]`);
+                if(scrollY >= top && scrollY < top + h){
+                    link?.classList.add('text-primary');
+                }else{
+                    link?.classList.remove('text-primary');
+                }
+            })
+        })
+    </script>
+</body>
+</html>
